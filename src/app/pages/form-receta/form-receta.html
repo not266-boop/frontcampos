@@ -1,0 +1,64 @@
+<h2>{{ id() ? 'Editar receta' : 'Nueva receta' }}</h2>
+
+<form (submit)="guardar($event)" novalidate>
+  <div class="form-grid">
+    <div class="campo ancho">
+      <label for="nombre">Nombre</label>
+      <input id="nombre" [formField]="formReceta.nombre" />
+      @if (formReceta.nombre().touched() && formReceta.nombre().invalid()) {
+        @for (e of formReceta.nombre().errors(); track e) { <small class="error">{{ e.message }}</small> }
+      }
+    </div>
+
+    <div class="campo">
+      <label for="rendimiento">Rendimiento (unidades)</label>
+      <input id="rendimiento" type="number" [formField]="formReceta.rendimiento" />
+      @if (formReceta.rendimiento().touched() && formReceta.rendimiento().invalid()) {
+        @for (e of formReceta.rendimiento().errors(); track e) { <small class="error">{{ e.message }}</small> }
+      }
+    </div>
+
+    <label class="check"><input type="checkbox" [formField]="formReceta.activa" /> Activa</label>
+  </div>
+
+  <h3>Insumos de la receta</h3>
+  <table>
+    <thead>
+      <tr><th>Insumo</th><th>Cantidad</th><th></th></tr>
+    </thead>
+    <tbody>
+      @for (d of formReceta.detalles; track $index; let i = $index) {
+        <tr>
+          <td>
+            <select [formField]="d.insumoId" [attr.aria-label]="'Insumo de la fila ' + (i + 1)">
+              <option value="">-- Elige --</option>
+              @for (ins of insumos(); track ins.id) {
+                <option [value]="ins.id">{{ ins.nombre }} ({{ ins.unidad }})</option>
+              }
+            </select>
+            @if (d.insumoId().touched() && d.insumoId().invalid()) {
+              @for (e of d.insumoId().errors(); track e) { <small class="error">{{ e.message }}</small> }
+            }
+          </td>
+          <td>
+            <input type="number" step="0.001" [formField]="d.cantidad" [attr.aria-label]="'Cantidad de la fila ' + (i + 1)" />
+            @if (d.cantidad().touched() && d.cantidad().invalid()) {
+              @for (e of d.cantidad().errors(); track e) { <small class="error">{{ e.message }}</small> }
+            }
+          </td>
+          <td><button type="button" class="btn-secundario" (click)="quitarFila(i)">Quitar</button></td>
+        </tr>
+      }
+    </tbody>
+  </table>
+  <p><button type="button" class="btn-secundario" (click)="agregarFila()">+ Agregar insumo</button></p>
+
+  @if (errorGeneral()) {
+    <p class="error">{{ errorGeneral() }}</p>
+  }
+
+  <div class="acciones">
+    <button type="submit" [disabled]="enviando()">{{ id() ? 'Actualizar' : 'Crear' }}</button>
+    <a class="btn btn-secundario" routerLink="/recetas">Cancelar</a>
+  </div>
+</form>

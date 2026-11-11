@@ -1,0 +1,59 @@
+<h2>Producción</h2>
+
+<section>
+  <h3>Consumo de insumos por periodo</h3>
+  <div class="toolbar">
+    <label for="desde">Desde</label>
+    <input id="desde" type="date" [value]="desde()" (change)="desde.set($any($event.target).value)" />
+    <label for="hasta">Hasta</label>
+    <input id="hasta" type="date" [value]="hasta()" (change)="hasta.set($any($event.target).value)" />
+    <button type="button" (click)="consultarConsumo()">Consultar</button>
+  </div>
+  @if (error()) {
+    <p class="error">{{ error() }}</p>
+  }
+  @if (consumo(); as lista) {
+    @if (lista.length) {
+      <table>
+        <thead><tr><th>Insumo</th><th class="num">Total consumido</th></tr></thead>
+        <tbody>
+          @for (c of lista; track c.insumo) {
+            <tr><td>{{ c.insumo }}</td><td class="num">{{ c.total | number: '1.0-3' }} {{ c.unidad }}</td></tr>
+          }
+        </tbody>
+      </table>
+    } @else {
+      <p>No hubo producción en ese periodo.</p>
+    }
+  }
+</section>
+
+<section>
+  <h3>Historial</h3>
+  @if (cargando()) {
+    <p>Cargando...</p>
+  } @else {
+    <table>
+      <thead><tr><th>N.°</th><th>Fecha y hora</th><th>Comanda</th><th>Usuario</th><th>Insumos descontados</th></tr></thead>
+      <tbody>
+        @for (p of resultado()?.content; track p.id) {
+          <tr>
+            <td>{{ p.id }}</td>
+            <td>{{ p.fechaHora | date: 'dd/MM/yyyy HH:mm' }}</td>
+            <td><a [routerLink]="['/comandas', p.comandaId]">{{ p.comandaId }}</a></td>
+            <td>{{ p.usuario }}</td>
+            <td>
+              @for (c of p.consumos; track c.insumoId; let ultimo = $last) {
+                {{ c.insumo }} {{ c.cantidad | number: '1.0-3' }} {{ c.unidad }}{{ ultimo ? '' : ', ' }}
+              }
+            </td>
+          </tr>
+        } @empty {
+          <tr><td colspan="5">Aún no hay producciones.</td></tr>
+        }
+      </tbody>
+    </table>
+    <app-paginador [pagina]="pagina()" [totalPaginas]="resultado()?.page?.totalPages ?? 0"
+                   [totalElementos]="resultado()?.page?.totalElements ?? 0" (cambiar)="irA($event)" />
+  }
+</section>

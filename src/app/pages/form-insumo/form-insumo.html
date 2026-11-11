@@ -1,0 +1,55 @@
+<h2>{{ id() ? 'Editar insumo' : 'Nuevo insumo' }}</h2>
+
+<form (submit)="guardar($event)" novalidate class="form-grid">
+  <div class="campo ancho">
+    <label for="nombre">Nombre</label>
+    <input id="nombre" [formField]="formInsumo.nombre" />
+    @if (formInsumo.nombre().touched() && formInsumo.nombre().invalid()) {
+      @for (e of formInsumo.nombre().errors(); track e) { <small class="error">{{ e.message }}</small> }
+    }
+  </div>
+
+  <div class="campo">
+    <label for="unidad">Unidad</label>
+    <select id="unidad" [formField]="formInsumo.unidad">
+      <option value="KG">Kilogramo (KG)</option>
+      <option value="L">Litro (L)</option>
+      <option value="UND">Unidad (UND)</option>
+    </select>
+  </div>
+
+  <div class="campo">
+    <label for="costo">Costo (S/)</label>
+    <input id="costo" type="number" step="0.01" [formField]="formInsumo.costo" />
+    @if (formInsumo.costo().touched() && formInsumo.costo().invalid()) {
+      @for (e of formInsumo.costo().errors(); track e) { <small class="error">{{ e.message }}</small> }
+    }
+  </div>
+
+  <div class="campo">
+    <label for="stock">Stock</label>
+    <input id="stock" type="number" step="0.001" [formField]="formInsumo.stock" />
+    @if (formInsumo.stock().touched() && formInsumo.stock().invalid()) {
+      @for (e of formInsumo.stock().errors(); track e) { <small class="error">{{ e.message }}</small> }
+    }
+  </div>
+
+  <div class="campo">
+    <label for="stockMinimo">Stock mínimo</label>
+    <input id="stockMinimo" type="number" step="0.001" [formField]="formInsumo.stockMinimo" />
+    @if (formInsumo.stockMinimo().touched() && formInsumo.stockMinimo().invalid()) {
+      @for (e of formInsumo.stockMinimo().errors(); track e) { <small class="error">{{ e.message }}</small> }
+    }
+  </div>
+
+  <label class="check ancho"><input type="checkbox" [formField]="formInsumo.activo" /> Activo</label>
+
+  @if (errorGeneral()) {
+    <p class="error ancho">{{ errorGeneral() }}</p>
+  }
+
+  <div class="acciones ancho">
+    <button type="submit" [disabled]="enviando()">{{ id() ? 'Actualizar' : 'Crear' }}</button>
+    <a class="btn btn-secundario" routerLink="/insumos">Cancelar</a>
+  </div>
+</form>

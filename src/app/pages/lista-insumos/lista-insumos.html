@@ -1,0 +1,47 @@
+<div class="encabezado">
+  <h2>Insumos</h2>
+  <a class="btn" routerLink="/insumos/nuevo">+ Nuevo insumo</a>
+</div>
+
+<div class="toolbar">
+  <input type="search" placeholder="Buscar por nombre..." [value]="textoInput()"
+         (input)="textoInput.set($any($event.target).value)" aria-label="Buscar insumo" />
+</div>
+
+@if (mensaje()) {
+  <p class="error">{{ mensaje() }}</p>
+}
+
+@switch (estado()) {
+  @case ('cargando') { <p>Cargando...</p> }
+  @case ('error') { <p class="error">No se pudo cargar la lista de insumos.</p> }
+  @case ('vacio') { <p>No hay insumos para mostrar.</p> }
+  @default {
+    <table>
+      <thead>
+        <tr><th>Nombre</th><th>Unidad</th><th class="num">Stock</th><th class="num">Mínimo</th><th class="num">Costo</th><th>Estado</th><th></th></tr>
+      </thead>
+      <tbody>
+        @for (i of resultado()?.content; track i.id) {
+          <tr [ngClass]="{ 'fila-alerta': i.stock <= i.stockMinimo, inactivo: !i.activo }">
+            <td>{{ i.nombre }}</td>
+            <td>{{ i.unidad }}</td>
+            <td class="num">{{ i.stock | number: '1.0-3' }}</td>
+            <td class="num">{{ i.stockMinimo | number: '1.0-3' }}</td>
+            <td class="num">S/ {{ i.costo | number: '1.2-2' }}</td>
+            <td>{{ i.activo ? 'Activo' : 'Inactivo' }}</td>
+            <td class="acciones-fila">
+              <a [routerLink]="['/insumos', i.id, 'editar']">Editar</a>
+              @if (auth.esAdmin()) {
+                <button type="button" class="btn-peligro" (click)="eliminar(i)">Eliminar</button>
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+}
+
+<app-paginador [pagina]="pagina()" [totalPaginas]="resultado()?.page?.totalPages ?? 0"
+               [totalElementos]="resultado()?.page?.totalElements ?? 0" (cambiar)="irA($event)" />

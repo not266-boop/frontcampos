@@ -1,0 +1,7 @@
+@if (totalPaginas() > 0) {
+  <div class="paginador">
+    <button type="button" class="btn-secundario" [disabled]="!hayAnterior()" (click)="ir(pagina() - 1)">« Anterior</button>
+    <span>Página {{ paginaVisible() }} de {{ totalPaginas() }} · {{ totalElementos() }} registros</span>
+    <button type="button" class="btn-secundario" [disabled]="!haySiguiente()" (click)="ir(pagina() + 1)">Siguiente »</button>
+  </div>
+}

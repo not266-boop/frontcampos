@@ -1,0 +1,38 @@
+<p><a routerLink="/recetas">« Volver a recetas</a></p>
+
+@if (error()) {
+  <p class="error">{{ error() }}</p>
+}
+
+@if (receta(); as r) {
+  <h2>{{ r.nombre }}</h2>
+  <p>Rinde <strong>{{ r.rendimiento }}</strong> unidades · {{ r.activa ? 'Activa' : 'Inactiva' }}</p>
+
+  <table>
+    <thead><tr><th>Insumo</th><th class="num">Cantidad por receta</th></tr></thead>
+    <tbody>
+      @for (d of r.detalles; track d.insumoId) {
+        <tr><td>{{ d.insumo }}</td><td class="num">{{ d.cantidad | number: '1.0-3' }} {{ d.unidad }}</td></tr>
+      }
+    </tbody>
+  </table>
+
+  <h3>Escalar receta</h3>
+  <div class="toolbar">
+    <label for="cantidad">Unidades a producir</label>
+    <input id="cantidad" type="number" min="1" [value]="cantidad()"
+           (input)="cambiarCantidad(+$any($event.target).value)" />
+  </div>
+
+  @if (escalado(); as e) {
+    <p>
+      Factor {{ e.factor | number: '1.0-3' }} ·
+      @if (e.stockSuficiente) {
+        <span class="etiqueta ok">Hay stock suficiente</span>
+      } @else {
+        <span class="etiqueta mal">Falta stock</span>
+      }
+    </p>
+    <app-tabla-requerimientos [requerimientos]="e.insumos" />
+  }
+}

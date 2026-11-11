@@ -1,0 +1,29 @@
+<section class="login">
+  <h2>Ingresar</h2>
+  <p class="sub">Sistema de recetas, comandas y producción de Panadería Campos</p>
+
+  <form (submit)="ingresar($event)" novalidate>
+    <label for="username">Usuario</label>
+    <input id="username" [formField]="formLogin.username" autocomplete="username" />
+    @if (formLogin.username().touched() && formLogin.username().invalid()) {
+      @for (e of formLogin.username().errors(); track e) {
+        <small class="error">{{ e.message }}</small>
+      }
+    }
+
+    <label for="password">Contraseña</label>
+    <input id="password" type="password" [formField]="formLogin.password" autocomplete="current-password" />
+    @if (formLogin.password().touched() && formLogin.password().invalid()) {
+      @for (e of formLogin.password().errors(); track e) {
+        <small class="error">{{ e.message }}</small>
+      }
+    }
+
+    @if (error()) {
+      <p class="error">{{ error() }}</p>
+    }
+
+    <button type="submit" [disabled]="enviando()">{{ enviando() ? 'Ingresando...' : 'Ingresar' }}</button>
+  </form>
+  <p><small>Usuarios de prueba (perfil dev): admin / admin123 · user / user123</small></p>
+</section>

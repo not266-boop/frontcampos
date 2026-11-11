@@ -1,0 +1,76 @@
+<h2>Nueva comanda</h2>
+
+<form (submit)="guardar($event)" novalidate>
+  <div class="form-grid">
+    <div class="campo">
+      <label for="origen">Origen</label>
+      <select id="origen" [formField]="formComanda.origen">
+        <option value="TIENDA">Tienda</option>
+        <option value="DELIVERY">Delivery</option>
+      </select>
+    </div>
+
+    <div class="campo">
+      <label for="turno">Turno</label>
+      <select id="turno" [formField]="formComanda.turno">
+        <option value="1">Turno 1</option>
+        <option value="2">Turno 2</option>
+      </select>
+    </div>
+
+    <div class="campo">
+      <label for="fecha">Fecha</label>
+      <input id="fecha" type="date" [formField]="formComanda.fecha" />
+      @if (formComanda.fecha().touched() && formComanda.fecha().invalid()) {
+        @for (e of formComanda.fecha().errors(); track e) { <small class="error">{{ e.message }}</small> }
+      }
+    </div>
+
+    <div class="campo ancho">
+      <label for="observacion">Observación</label>
+      <input id="observacion" [formField]="formComanda.observacion" />
+      @if (formComanda.observacion().touched() && formComanda.observacion().invalid()) {
+        @for (e of formComanda.observacion().errors(); track e) { <small class="error">{{ e.message }}</small> }
+      }
+    </div>
+  </div>
+
+  <h3>Productos</h3>
+  <table>
+    <thead><tr><th>Receta</th><th>Unidades</th><th></th></tr></thead>
+    <tbody>
+      @for (d of formComanda.detalles; track $index; let i = $index) {
+        <tr>
+          <td>
+            <select [formField]="d.recetaId" [attr.aria-label]="'Receta de la fila ' + (i + 1)">
+              <option value="">-- Elige --</option>
+              @for (r of recetas(); track r.id) {
+                <option [value]="r.id">{{ r.nombre }}</option>
+              }
+            </select>
+            @if (d.recetaId().touched() && d.recetaId().invalid()) {
+              @for (e of d.recetaId().errors(); track e) { <small class="error">{{ e.message }}</small> }
+            }
+          </td>
+          <td>
+            <input type="number" [formField]="d.cantidad" [attr.aria-label]="'Unidades de la fila ' + (i + 1)" />
+            @if (d.cantidad().touched() && d.cantidad().invalid()) {
+              @for (e of d.cantidad().errors(); track e) { <small class="error">{{ e.message }}</small> }
+            }
+          </td>
+          <td><button type="button" class="btn-secundario" (click)="quitarFila(i)">Quitar</button></td>
+        </tr>
+      }
+    </tbody>
+  </table>
+  <p><button type="button" class="btn-secundario" (click)="agregarFila()">+ Agregar producto</button></p>
+
+  @if (errorGeneral()) {
+    <p class="error">{{ errorGeneral() }}</p>
+  }
+
+  <div class="acciones">
+    <button type="submit" [disabled]="enviando()">Registrar comanda</button>
+    <a class="btn btn-secundario" routerLink="/comandas">Cancelar</a>
+  </div>
+</form>

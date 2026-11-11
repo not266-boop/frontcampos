@@ -1,0 +1,347 @@
+// Estilos globales con Sass: variables, mixins y anidamiento
+@use "sass:color";
+
+// Paleta inspirada en la panaderia
+$primario: #9a3412;
+$primario-oscuro: #7c2d12;
+$acento: #f59e0b;
+$peligro: #be123c;
+$exito: #15803d;
+$fondo: #fdf8f3;
+$superficie: #ffffff;
+$borde: #eadfd4;
+$texto: #292524;
+$gris: #78716c;
+$radio: 6px;
+
+// Mixin: un boton con el color que se le pase
+@mixin boton($color, $texto-color: #fff) {
+  display: inline-block;
+  padding: 0.5rem 1rem;
+  border: 1px solid $color;
+  border-radius: $radio;
+  background: $color;
+  color: $texto-color;
+  font: inherit;
+  cursor: pointer;
+  text-decoration: none;
+  &:hover:not(:disabled) {
+    background: color.adjust($color, $lightness: -6%);
+    text-decoration: none;
+    color: $texto-color;
+  }
+  &:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  color: $texto;
+  background: $fondo;
+  line-height: 1.5;
+}
+
+main {
+  max-width: 1000px;
+  margin: 1.5rem auto;
+  padding: 1.5rem;
+  background: $superficie;
+  border: 1px solid $borde;
+  border-radius: $radio;
+}
+
+h2 {
+  margin: 0 0 1rem;
+  color: $primario-oscuro;
+}
+
+h3 {
+  margin: 1.5rem 0 0.75rem;
+}
+
+a {
+  color: $primario;
+  text-decoration: none;
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+// Flexbox: elementos en una fila que se reparten el espacio
+.barra {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.1rem;
+  padding: 0.8rem 1.5rem;
+  background: $primario;
+  color: #fff;
+
+  .marca {
+    margin-right: 0.5rem;
+  }
+
+  a {
+    color: #fed7aa;
+    padding: 0.2rem 0;
+    border-bottom: 2px solid transparent;
+    &:hover {
+      color: #fff;
+      text-decoration: none;
+    }
+    &.activo {
+      color: #fff;
+      font-weight: 600;
+      border-bottom-color: $acento;
+    }
+  }
+
+  .derecha {
+    margin-left: auto;
+    font-size: 0.9rem;
+  }
+}
+
+.banner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  max-width: 1000px;
+  margin: 1rem auto 0;
+  padding: 0.7rem 1rem;
+  background: #fef3c7;
+  color: #92400e;
+  border-radius: $radio;
+
+  button {
+    border: 0;
+    background: transparent;
+    font-size: 1.2rem;
+    cursor: pointer;
+    color: inherit;
+  }
+}
+
+.encabezado,
+.toolbar,
+.acciones,
+.acciones-fila,
+.paginador {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.encabezado {
+  justify-content: space-between;
+  h2 {
+    margin: 0;
+  }
+}
+
+.toolbar {
+  margin: 1rem 0;
+  input[type='search'],
+  input:not([type]) {
+    flex: 1;
+    min-width: 200px;
+  }
+}
+
+.paginador {
+  justify-content: center;
+  margin-top: 1rem;
+}
+
+// Grid: tarjetas que se acomodan solas segun el ancho de la pantalla
+.tarjetas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.tarjeta {
+  display: flex;
+  flex-direction: column;
+  padding: 1.1rem;
+  border: 1px solid $borde;
+  border-left: 4px solid $acento;
+  border-radius: $radio;
+  color: $texto;
+  span {
+    color: $gris;
+    font-size: 0.9rem;
+  }
+  &:hover {
+    background: #fff7ed;
+    text-decoration: none;
+  }
+}
+
+// Grid: formulario en dos columnas; .ancho ocupa la fila completa
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.9rem 1.2rem;
+  align-items: start;
+
+  .ancho {
+    grid-column: 1 / -1;
+  }
+
+  @media (max-width: 640px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+label {
+  font-weight: 600;
+  font-size: 0.92rem;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: normal;
+}
+
+input,
+select {
+  padding: 0.5rem 0.6rem;
+  border: 1px solid $borde;
+  border-radius: $radio;
+  font: inherit;
+  background: #fff;
+  &:focus {
+    outline: 2px solid $acento;
+    border-color: $acento;
+  }
+}
+
+button {
+  @include boton($primario);
+}
+
+.btn {
+  @include boton($primario);
+}
+
+.btn-secundario {
+  @include boton(#e7e5e4, $texto);
+}
+
+.btn-peligro {
+  @include boton($peligro);
+  padding: 0.25rem 0.6rem;
+  font-size: 0.85rem;
+}
+
+.btn-claro {
+  @include boton(#fff, $primario);
+  padding: 0.3rem 0.8rem;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 0.5rem;
+
+  th,
+  td {
+    padding: 0.5rem 0.6rem;
+    border-bottom: 1px solid $borde;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  th {
+    background: #fff7ed;
+    font-size: 0.9rem;
+  }
+
+  .num {
+    text-align: right;
+    white-space: nowrap;
+  }
+}
+
+.fila-alerta {
+  background: #fff1f2;
+}
+
+.inactivo {
+  color: $gris;
+}
+
+.etiqueta {
+  display: inline-block;
+  padding: 0.1rem 0.55rem;
+  border-radius: 999px;
+  background: #fef3c7;
+  color: #92400e;
+  font-size: 0.82rem;
+  font-weight: 600;
+  &.ok {
+    background: #dcfce7;
+    color: $exito;
+  }
+  &.mal {
+    background: #ffe4e6;
+    color: $peligro;
+  }
+}
+
+.error {
+  display: block;
+  color: $peligro;
+  font-size: 0.9rem;
+}
+
+.ok-texto {
+  color: $exito;
+}
+
+.aviso {
+  padding: 0.6rem 0.9rem;
+  border-radius: $radio;
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.login {
+  max-width: 380px;
+  margin: 1rem auto;
+
+  form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  button {
+    margin-top: 0.75rem;
+  }
+
+  .sub {
+    color: $gris;
+    margin-top: -0.5rem;
+  }
+}

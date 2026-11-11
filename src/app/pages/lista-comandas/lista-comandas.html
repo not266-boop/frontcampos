@@ -1,0 +1,55 @@
+<div class="encabezado">
+  <h2>Comandas</h2>
+  <a class="btn" routerLink="/comandas/nueva">+ Nueva comanda</a>
+</div>
+
+<div class="toolbar">
+  <label for="estado">Estado</label>
+  <select id="estado" [value]="estadoFiltro()" (change)="filtrar($any($event.target).value)">
+    <option value="">Todas</option>
+    <option value="PENDIENTE">Pendientes</option>
+    <option value="PRODUCIDA">Producidas</option>
+  </select>
+</div>
+
+@if (mensaje()) {
+  <p class="error">{{ mensaje() }}</p>
+}
+
+@switch (estado()) {
+  @case ('cargando') { <p>Cargando...</p> }
+  @case ('error') { <p class="error">No se pudo cargar la lista de comandas.</p> }
+  @case ('vacio') { <p>No hay comandas para mostrar.</p> }
+  @default {
+    <table>
+      <thead>
+        <tr><th>N.°</th><th>Fecha</th><th>Origen</th><th>Turno</th><th>Productos</th><th>Estado</th><th></th></tr>
+      </thead>
+      <tbody>
+        @for (c of resultado()?.content; track c.id) {
+          <tr>
+            <td><a [routerLink]="['/comandas', c.id]">{{ c.id }}</a></td>
+            <td>{{ c.fecha }}</td>
+            <td>{{ c.origen }}</td>
+            <td>{{ c.turno }}</td>
+            <td>
+              @for (d of c.detalles; track d.recetaId; let ultimo = $last) {
+                {{ d.receta }} ({{ d.cantidad }}){{ ultimo ? '' : ', ' }}
+              }
+            </td>
+            <td><span class="etiqueta" [class.ok]="c.estado === 'PRODUCIDA'">{{ c.estado }}</span></td>
+            <td class="acciones-fila">
+              <a [routerLink]="['/comandas', c.id]">Ver</a>
+              @if (auth.esAdmin() && c.estado === 'PENDIENTE') {
+                <button type="button" class="btn-peligro" (click)="eliminar(c)">Eliminar</button>
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+}
+
+<app-paginador [pagina]="pagina()" [totalPaginas]="resultado()?.page?.totalPages ?? 0"
+               [totalElementos]="resultado()?.page?.totalElements ?? 0" (cambiar)="irA($event)" />

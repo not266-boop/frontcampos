@@ -1,0 +1,32 @@
+<h2>Hola, {{ auth.sesion()?.username }}</h2>
+
+<div class="tarjetas">
+  <a class="tarjeta" routerLink="/insumos"><strong>Insumos</strong><span>Materia prima y stock</span></a>
+  <a class="tarjeta" routerLink="/recetas"><strong>Recetas</strong><span>Insumos por producto y escalado</span></a>
+  <a class="tarjeta" routerLink="/comandas"><strong>Comandas</strong><span>Pedidos de tienda y delivery</span></a>
+  <a class="tarjeta" routerLink="/producciones"><strong>Producción</strong><span>Historial y consumo de insumos</span></a>
+</div>
+
+<h3>Insumos con stock bajo</h3>
+@if (cargando()) {
+  <p>Cargando...</p>
+} @else {
+  @if (stockBajo().length) {
+    <table>
+      <thead>
+        <tr><th>Insumo</th><th class="num">Stock</th><th class="num">Mínimo</th></tr>
+      </thead>
+      <tbody>
+        @for (i of stockBajo(); track i.id) {
+          <tr class="fila-alerta">
+            <td>{{ i.nombre }}</td>
+            <td class="num">{{ i.stock | number: '1.0-3' }} {{ i.unidad }}</td>
+            <td class="num">{{ i.stockMinimo | number: '1.0-3' }} {{ i.unidad }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  } @else {
+    <p class="ok-texto">Todos los insumos están sobre su stock mínimo.</p>
+  }
+}

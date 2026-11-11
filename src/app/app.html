@@ -1,0 +1,23 @@
+<nav class="barra">
+  <strong class="marca">ProduccionCampos</strong>
+  @if (auth.logueado()) {
+    <a routerLink="/" routerLinkActive="activo" [routerLinkActiveOptions]="{ exact: true }">Inicio</a>
+    <a routerLink="/insumos" routerLinkActive="activo">Insumos</a>
+    <a routerLink="/recetas" routerLinkActive="activo">Recetas</a>
+    <a routerLink="/comandas" routerLinkActive="activo">Comandas</a>
+    <a routerLink="/producciones" routerLinkActive="activo">Producción</a>
+    <span class="derecha">{{ auth.sesion()?.username }} ({{ auth.esAdmin() ? 'Admin' : 'Usuario' }})</span>
+    <button type="button" class="btn-claro" (click)="salir()">Salir</button>
+  }
+</nav>
+
+@if (notif.mensaje(); as m) {
+  <div class="banner" role="alert">
+    <span>{{ m }}</span>
+    <button type="button" (click)="notif.limpiar()" aria-label="Cerrar">×</button>
+  </div>
+}
+
+<main>
+  <router-outlet />
+</main>

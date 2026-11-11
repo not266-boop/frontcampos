@@ -1,0 +1,19 @@
+<table>
+  <thead>
+    <tr><th>Insumo</th><th class="num">Requerido</th><th class="num">Disponible</th><th>Estado</th></tr>
+  </thead>
+  <tbody>
+    @for (r of requerimientos(); track r.insumoId) {
+      <tr [class.fila-alerta]="!r.suficiente">
+        <td>{{ r.insumo }}</td>
+        <td class="num">{{ r.requerido | number: '1.0-3' }} {{ r.unidad }}</td>
+        <td class="num">{{ r.disponible | number: '1.0-3' }} {{ r.unidad }}</td>
+        <td>
+          <span class="etiqueta" [class.ok]="r.suficiente" [class.mal]="!r.suficiente">
+            {{ r.suficiente ? 'Suficiente' : 'Falta ' + (r.requerido - r.disponible | number: '1.0-3') + ' ' + r.unidad }}
+          </span>
+        </td>
+      </tr>
+    }
+  </tbody>
+</table>

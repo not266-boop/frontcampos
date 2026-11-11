@@ -1,0 +1,46 @@
+<p><a routerLink="/comandas">« Volver a comandas</a></p>
+
+@if (comanda(); as c) {
+  <div class="encabezado">
+    <h2>Comanda N.° {{ c.id }}</h2>
+    <span class="etiqueta" [class.ok]="c.estado === 'PRODUCIDA'">{{ c.estado }}</span>
+  </div>
+  <p>{{ c.origen }} · {{ c.fecha }} · Turno {{ c.turno }}
+    @if (c.observacion) { · {{ c.observacion }} }
+  </p>
+
+  <table>
+    <thead><tr><th>Producto</th><th class="num">Unidades</th></tr></thead>
+    <tbody>
+      @for (d of c.detalles; track d.recetaId) {
+        <tr><td><a [routerLink]="['/recetas', d.recetaId]">{{ d.receta }}</a></td><td class="num">{{ d.cantidad }}</td></tr>
+      }
+    </tbody>
+  </table>
+
+  @if (requerimientos(); as r) {
+    <h3>Insumos requeridos</h3>
+    <app-tabla-requerimientos [requerimientos]="r.insumos" />
+
+    @if (c.estado === 'PENDIENTE') {
+      @if (!r.stockSuficiente) {
+        <p class="aviso">Falta stock de al menos un insumo: al producir, el sistema rechazará la operación.</p>
+      }
+      <div class="toolbar">
+        <input placeholder="Observación de producción (opcional)" [value]="observacion()"
+               (input)="observacion.set($any($event.target).value)" aria-label="Observación de producción" />
+        <button type="button" [disabled]="produciendo()" (click)="producir()">
+          {{ produciendo() ? 'Produciendo...' : 'Producir comanda' }}
+        </button>
+      </div>
+    }
+  }
+}
+
+@if (error()) {
+  <p class="error">{{ error() }}</p>
+}
+
+@if (produccion(); as p) {
+  <p class="ok-texto">Producción N.° {{ p.id }} registrada por {{ p.usuario }}. Se descontaron {{ p.consumos.length }} insumos.</p>
+}

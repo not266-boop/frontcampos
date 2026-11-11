@@ -1,0 +1,46 @@
+<div class="encabezado">
+  <h2>Recetas</h2>
+  <a class="btn" routerLink="/recetas/nueva">+ Nueva receta</a>
+</div>
+
+<div class="toolbar">
+  <input type="search" placeholder="Buscar por nombre..." [value]="textoInput()"
+         (input)="textoInput.set($any($event.target).value)" aria-label="Buscar receta" />
+</div>
+
+@if (mensaje()) {
+  <p class="error">{{ mensaje() }}</p>
+}
+
+@switch (estado()) {
+  @case ('cargando') { <p>Cargando...</p> }
+  @case ('error') { <p class="error">No se pudo cargar la lista de recetas.</p> }
+  @case ('vacio') { <p>No hay recetas para mostrar.</p> }
+  @default {
+    <table>
+      <thead>
+        <tr><th>Nombre</th><th class="num">Rinde</th><th class="num">Insumos</th><th>Estado</th><th></th></tr>
+      </thead>
+      <tbody>
+        @for (r of resultado()?.content; track r.id) {
+          <tr [class.inactivo]="!r.activa">
+            <td><a [routerLink]="['/recetas', r.id]">{{ r.nombre }}</a></td>
+            <td class="num">{{ r.rendimiento }} und</td>
+            <td class="num">{{ r.detalles.length }}</td>
+            <td>{{ r.activa ? 'Activa' : 'Inactiva' }}</td>
+            <td class="acciones-fila">
+              <a [routerLink]="['/recetas', r.id]">Ver y escalar</a>
+              <a [routerLink]="['/recetas', r.id, 'editar']">Editar</a>
+              @if (auth.esAdmin()) {
+                <button type="button" class="btn-peligro" (click)="eliminar(r)">Eliminar</button>
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+}
+
+<app-paginador [pagina]="pagina()" [totalPaginas]="resultado()?.page?.totalPages ?? 0"
+               [totalElementos]="resultado()?.page?.totalElements ?? 0" (cambiar)="irA($event)" />
