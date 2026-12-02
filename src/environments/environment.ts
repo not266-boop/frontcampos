@@ -1,5 +1,5 @@
 // ng generate environments
 export const environment = {
-  // URL base del backend Spring Boot (produccioncampos)
-  apiUrl: 'http://localhost:8080/api',
+  // Produccion: backend publicado en Render (HTTPS)
+  apiUrl: 'https://produccioncampos-api.onrender.com/api',
 };
